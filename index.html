@@ -141,149 +141,122 @@ Már egy ideje többet érzek irántad, mint puszta barátság. Beleszerettem ab
     </main>
   </div>
 
+
 <script>
-  // Supabase beállítások: a README útmutatója alapján töltsd ki.
-  const SUPABASE_URL = "IDE_JON_A_SUPABASE_PROJECT_URL";
-  const SUPABASE_ANON_KEY = "IDE_JON_A_SUPABASE_ANON_KEY";
+  // SUPABASE KAPCSOLAT
+  const SUPABASE_URL = "https://rlbhgqyynwdgvsfuzhyz.supabase.co";
+
+  const SUPABASE_ANON_KEY = "sb_publishable_pGtrPBvCR2z06a1sLCYRYw_lX8Hz-Du";
+
   let selectedAnswer = "";
   let currentStep = 0;
 
+  // OLDALAK KÖZÖTTI NAVIGÁCIÓ
   function go(step) {
-    document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
-    document.querySelector(`[data-step="${step}"]`).classList.add("active");
+    document.querySelectorAll(".step").forEach(el => {
+      el.classList.remove("active");
+    });
+
+    const target = document.querySelector(`[data-step="${step}"]`);
+
+    if (!target) {
+      console.error("Nem található ez az oldal:", step);
+      return;
+    }
+
+    target.classList.add("active");
     currentStep = step;
-    document.getElementById("progress").style.width = (step === 6 ? 100 : Math.min(step / 5 * 100, 100)) + "%";
-    window.scrollTo({top: 0, behavior: "smooth"});
+
+    const progress = document.getElementById("progress");
+
+    if (progress) {
+      progress.style.width =
+        (step === 6 ? 100 : Math.min(step / 5 * 100, 100)) + "%";
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // VÁLASZ KIVÁLASZTÁSA
   function choose(button) {
     selectedAnswer = button.dataset.answer;
+
     document.querySelectorAll("#answers .choice").forEach(el => {
-      el.style.borderColor = el === button ? "var(--gold)" : "#795064";
-      el.style.background = el === button ? "#563044" : "#321a27";
+      el.style.borderColor =
+        el === button ? "var(--gold)" : "#795064";
+
+      el.style.background =
+        el === button ? "#563044" : "#321a27";
     });
   }
 
+  // VÁLASZOK ELKÜLDÉSE SUPABASE-NEK
   async function submitAnswer() {
     const status = document.getElementById("status");
     const send = document.getElementById("send");
     const feelings = document.getElementById("feelings").value.trim();
 
     if (!selectedAnswer) {
-      status.textContent = "Kérlek, először válaszd ki, melyik áll hozzád a legközelebb.";
+      status.textContent =
+        "Kérlek, először válaszd ki a válaszodat.";
       return;
     }
+
     if (!feelings) {
-      status.textContent = "Kérlek, pár saját gondolatot is írj. Ezek legalább olyan fontosak, mint a választásod.";
+      status.textContent =
+        "Kérlek, írd le a saját gondolataidat is.";
+
       document.getElementById("feelings").focus();
       return;
     }
-    if (SUPABASE_URL.startsWith("IDE_") || SUPABASE_ANON_KEY.startsWith("IDE_")) {
-      status.textContent = "A válaszmentés még nincs bekapcsolva. A weboldal tulajdonosának előbb be kell állítania a tárolást.";
+
+    if (SUPABASE_ANON_KEY.startsWith("IDE_")) {
+      status.textContent =
+        "A Supabase publikus kulcs még nincs beállítva.";
       return;
     }
 
     send.disabled = true;
-    send.textContent = "Küldés…";
-    status.textContent = "A válaszod mentése folyamatban…";
+    send.textContent = "Küldés folyamatban...";
+    status.textContent = "Válasz mentése...";
+
     try {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/replies`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({ answer: selectedAnswer, feelings })
-      });
-      if (!response.ok) throw new Error("A mentés nem sikerült.");
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/replies`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "Prefer": "return=minimal"
+          },
+
+          body: JSON.stringify({
+            answer: selectedAnswer,
+            feelings: feelings
+          })
+        }
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText);
+      }
+
+      status.textContent = "Sikeres mentés!";
+
       go(6);
+
     } catch (error) {
-      status.textContent = "Most nem sikerült elküldeni. Kérlek, próbáld meg újra később.";
+      console.error("Supabase hiba:", error);
+
+      status.textContent =
+        "Nem sikerült menteni a választ. Kérlek, próbáld újra!";
+
       send.disabled = false;
       send.textContent = "Újrapróbálom ♥";
     }
   }
 </script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="hu">
-<head>
-<meta charset="UTF-8">
-<title>Válaszok mentése</title>
-</head>
-<body>
-
-<h2>Válasz küldése</h2>
-
-<form id="responseForm">
-  <input
-    id="name"
-    type="text"
-    placeholder="Neved"
-    required
-  >
-
-  <br><br>
-
-  <textarea
-    id="answer"
-    placeholder="Írd ide a válaszod..."
-    required
-  ></textarea>
-
-  <br><br>
-
-  <button type="submit">Küldés</button>
-</form>
-
-<p id="status"></p>
-
-<script type="module">
-
-import { createClient } from
-'https://esm.sh/@supabase/supabase-js@2';
-
-const supabase = createClient(
-  'https://rlbhgqyynwdgvsfuzhyz.supabase.co',
-  'sb_publishable_pGtrPBvCR2z06a1sLCYRYw_lX8Hz-Du'
-);
-
-document.getElementById('responseForm')
-.addEventListener('submit', async (event) => {
-
-  event.preventDefault();
-
-  const name = document.getElementById('name').value;
-  const answer = document.getElementById('answer').value;
-
-  const { error } = await supabase
-    .from('Responses')
-    .insert({
-      answers: {
-        name: name,
-        answer: answer
-      }
-    });
-
-  if (error) {
-    document.getElementById('status').textContent =
-      'Hiba: ' + error.message;
-    return;
-  }
-
-  document.getElementById('status').textContent =
-    'Sikeresen elmentettük a válaszodat!';
-
-  event.target.reset();
-
-});
-
-</script>
-
-</body>
-</html>
-
