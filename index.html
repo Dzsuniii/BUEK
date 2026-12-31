@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#210d15">
+  <title>Egy gondolat neked</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#170a10;--panel:#28121c;--panel2:#321824;--wine:#7d344d;--rose:#d7a2ad;--gold:#d8bd8a;--cream:#f6e9e5;--muted:#c9afb5}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;color:var(--cream);font-family:"DM Sans",sans-serif;background:radial-gradient(ellipse at 50% 0%,#492031 0%,#24101a 42%,var(--bg) 82%);overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:radial-gradient(#f3d9d4 .7px,transparent .7px);background-size:27px 27px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+    .wrap{width:min(760px,calc(100% - 34px));margin:auto;min-height:100vh;display:flex;align-items:center;padding:54px 0;position:relative}
+    main{width:100%}
+    .topline{font-size:.72rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);text-align:center;margin-bottom:24px}
+    .card{background:linear-gradient(145deg,rgba(57,27,41,.93),rgba(31,13,22,.96));border:1px solid rgba(216,189,138,.25);border-radius:24px;padding:clamp(28px,6vw,58px);box-shadow:0 28px 90px #08030888;position:relative;overflow:hidden}
+    .card:after{content:"";position:absolute;inset:10px;border:1px solid rgba(215,162,173,.09);border-radius:17px;pointer-events:none}
+    .eyebrow{text-align:center;color:var(--rose);font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;margin:0 0 18px}
+    h1,h2{font-family:"Playfair Display",serif;font-weight:400;text-align:center;line-height:1.18;margin:0;color:#fff0eb}
+    h1{font-size:clamp(2.35rem,8vw,4.2rem)}
+    h2{font-size:clamp(1.9rem,6vw,3rem);margin-bottom:20px}
+    p{color:#e2cfd0;line-height:1.85;font-size:1.02rem}
+    .lead{text-align:center;max-width:530px;margin:22px auto 0;font-size:1.05rem}
+    .center{text-align:center}
+    .ornament{display:flex;align-items:center;gap:14px;justify-content:center;margin:26px auto;color:var(--gold)}
+    .ornament:before,.ornament:after{content:"";height:1px;width:62px;background:linear-gradient(90deg,transparent,var(--gold))}
+    .ornament:after{transform:rotate(180deg)}
+    .btn{appearance:none;border:1px solid rgba(229,190,166,.55);background:linear-gradient(135deg,#9a4c65,#713248);color:white;padding:14px 25px;border-radius:999px;font:600 .94rem "DM Sans",sans-serif;cursor:pointer;transition:.25s;box-shadow:0 8px 24px #08030855}
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+    .btn:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .btn.secondary{background:transparent;border-color:#805366;color:#f0d9dc;box-shadow:none}
+    .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+    .step{display:none;animation:appear .65s ease both}
+    .step.active{display:block}
+    .question{font-family:"Playfair Display",serif;font-size:1.65rem;line-height:1.45;text-align:center;color:#fff0eb;margin:8px 0 12px}
+    .sub{text-align:center;color:var(--muted);font-size:.92rem;margin:0 auto 25px;max-width:510px}
+    .choice-list{display:grid;gap:12px;margin:25px auto 0;max-width:520px}
+    .choice{width:100%;text-align:left;padding:17px 19px;border-radius:14px;border:1px solid #795064;background:#321a27;color:#f4e3e3;font:500 .98rem "DM Sans",sans-serif;cursor:pointer;transition:.2s}
+    .choice:hover{border-color:var(--gold);background:#432333;transform:translateY(-1px)}
+    .progress{height:2px;background:#563142;border-radius:9px;margin:0 auto 30px;max-width:440px;overflow:hidden}
+    .progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+    .letter{font-family:"Playfair Display",serif;font-size:clamp(1.08rem,3vw,1.3rem);line-height:1.95;color:#f5e4df;white-space:pre-line;text-align:left;margin:25px auto;max-width:550px}
+    .signature{text-align:right;color:var(--gold);font-family:"Playfair Display",serif;font-size:1.3rem;margin-top:22px}
+    textarea{width:100%;min-height:145px;resize:vertical;border-radius:14px;border:1px solid #795064;background:#1d0d15;color:#fff0eb;padding:16px;font:1rem/1.6 "DM Sans",sans-serif}
+    textarea::placeholder{color:#a98d96}
+    .note{font-size:.83rem;color:#bfa8af;text-align:center;line-height:1.6;margin:14px auto 0;max-width:540px}
+    .status{min-height:24px;text-align:center;color:var(--gold);font-size:.9rem;margin-top:14px}
+    .tiny{font-size:.76rem;color:#a98d96;text-align:center;margin-top:28px}
+    .heart{color:#d98a9e;font-size:1.15rem}
+    @keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:520px){.wrap{width:calc(100% - 22px);padding:24px 0}.card{border-radius:19px;padding:35px 23px}.card:after{inset:7px}.actions .btn{width:100%}.question{font-size:1.42rem}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main>
+      <div class="topline">Egy apró meglepetés</div>
+      <section class="card">
+        <div class="progress" aria-label="Haladás"><span id="progress"></span></div>
+
+        <div class="step active" data-step="0">
+          <p class="eyebrow">Kezdjük egy kis kíváncsisággal</p>
+          <h1>Van néhány<br>gondolatom.</h1>
+          <div class="ornament"><span class="heart">✦</span></div>
+          <p class="lead">Nem készült nagy megfejtés vagy bonyolult feladvány. Csak szeretnélek végigvezetni néhány gondolaton, aztán a végén megosztani veled valamit.</p>
+          <div class="actions"><button class="btn" onclick="go(1)">Kíváncsivá tettél</button></div>
+        </div>
+
+        <div class="step" data-step="1">
+          <p class="eyebrow">Egy gondolat</p>
+          <div class="question">Szerinted mitől válik igazán különlegessé egy hétköznapi nap?</div>
+          <p class="sub">Talán nem is maga a nap számít, hanem az, hogy kivel osztjuk meg.</p>
+          <div class="choice-list">
+            <button class="choice" onclick="go(2)">Egy váratlan, jó pillanattól.</button>
+            <button class="choice" onclick="go(2)">Attól, hogy valaki eszünkbe jut.</button>
+            <button class="choice" onclick="go(2)">Attól, hogy valaki mellett önmagunk lehetünk.</button>
+          </div>
+        </div>
+
+        <div class="step" data-step="2">
+          <p class="eyebrow">Még egy gondolat</p>
+          <div class="question">Vajon észrevesszük, amikor valaki egyre fontosabbá válik az életünkben?</div>
+          <p class="sub">Vagy csak egyszer azon kapjuk magunkat, hogy már a mindennapjaink része lett?</p>
+          <div class="actions">
+            <button class="btn" onclick="go(3)">Szerintem észrevesszük</button>
+            <button class="btn secondary" onclick="go(3)">Néha csak utólag</button>
+          </div>
+        </div>
+
+        <div class="step" data-step="3">
+          <p class="eyebrow">Ami igazán számít</p>
+          <h2>Talán nem minden fontos dolgot könnyű kimondani.</h2>
+          <p class="lead">Van, amit sokáig magunkban hordozunk, mert keressük a megfelelő pillanatot. Aztán rájövünk, hogy néha egyszerűen csak őszintének kell lennünk.</p>
+          <div class="actions"><button class="btn" onclick="go(4)">Szeretnék valamit elmondani</button></div>
+        </div>
+
+        <div class="step" data-step="4">
+          <p class="eyebrow">Néhány őszinte sor</p>
+          <h2>Van valaki, aki sokat jelent nekem.</h2>
+          <div class="ornament"><span class="heart">♥</span></div>
+          <div class="letter">Nagyon régóta a lelkemben csak pusztaság van, de mióta megismertelek, minden nap egy kicsit jobbá vált. Melletted csodálatosan érzem magam, és minden perc egy ajándék.
+
+Már egy ideje többet érzek irántad, mint puszta barátság. Beleszerettem abba az aranyos és törődő természetedbe. Te vagy minden reggel az első, és este az utolsó gondolatom.</div>
+          <div class="signature">Szeretlek, Gréti.</div>
+          <div class="actions"><button class="btn" onclick="go(5)">Tovább</button></div>
+        </div>
+
+        <div class="step" data-step="5">
+          <p class="eyebrow">Most te következel</p>
+          <h2>Mit érzel ezzel kapcsolatban?</h2>
+          <p class="sub">Nincs elvárás, és nincs rossz válasz. Szeretném tiszteletben tartani azt, amit te érzel.</p>
+          <div class="choice-list" id="answers">
+            <button class="choice" data-answer="Igen, én is szeretnék esélyt adni ennek." onclick="choose(this)">♥ Én is szeretnék esélyt adni ennek.</button>
+            <button class="choice" data-answer="Szeretnék még egy kis időt gondolkodni." onclick="choose(this)">☾ Szeretnék még egy kis időt gondolkodni.</button>
+            <button class="choice" data-answer="Én máshogy érzek." onclick="choose(this)">♡ Én máshogy érzek.</button>
+          </div>
+          <div style="max-width:520px;margin:25px auto 0">
+            <label for="feelings" style="display:block;color:var(--gold);margin-bottom:10px;font-size:.92rem">De van valami, ami ennél is fontosabb…</label>
+            <p style="font-size:.91rem;margin:0 0 13px">Kérlek, a saját szavaiddal is írd le, mi jár a fejedben. Nem szeretnék csak egy gombnyomásnyi választ kapni. Kíváncsi vagyok az érzéseidre és a gondolataidra – arra, amit őszintén megosztanál velem.</p>
+            <textarea id="feelings" placeholder="Írd le nyugodtan, amit érzel…" maxlength="4000"></textarea>
+            <div class="note">A válasz elküldésével tudatod velem, hogy mit választottál és mit szeretnél elmondani. Nem kell sietned; az őszinteséged a legfontosabb.</div>
+            <div class="actions"><button class="btn" id="send" onclick="submitAnswer()">Elküldöm a válaszom ♥</button></div>
+            <div class="status" id="status" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="step" data-step="6">
+          <p class="eyebrow">Köszönöm</p>
+          <h2>Köszönöm, hogy megosztottad velem.</h2>
+          <div class="ornament"><span class="heart">♥</span></div>
+          <p class="lead">A válaszod fontos nekem. Bármit is érzel, köszönöm, hogy őszinte voltál.</p>
+          <p class="tiny">Ezt az oldalt neked készítettem.</p>
+        </div>
+      </section>
+      <p class="tiny">Egy személyes gondolat, szeretettel.</p>
+    </main>
+  </div>
+
+<script>
+  // Supabase beállítások: a README útmutatója alapján töltsd ki.
+  const SUPABASE_URL = "IDE_JON_A_SUPABASE_PROJECT_URL";
+  const SUPABASE_ANON_KEY = "IDE_JON_A_SUPABASE_ANON_KEY";
+  let selectedAnswer = "";
+  let currentStep = 0;
+
+  function go(step) {
+    document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+    document.querySelector(`[data-step="${step}"]`).classList.add("active");
+    currentStep = step;
+    document.getElementById("progress").style.width = (step === 6 ? 100 : Math.min(step / 5 * 100, 100)) + "%";
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }
+
+  function choose(button) {
+    selectedAnswer = button.dataset.answer;
+    document.querySelectorAll("#answers .choice").forEach(el => {
+      el.style.borderColor = el === button ? "var(--gold)" : "#795064";
+      el.style.background = el === button ? "#563044" : "#321a27";
+    });
+  }
+
+  async function submitAnswer() {
+    const status = document.getElementById("status");
+    const send = document.getElementById("send");
+    const feelings = document.getElementById("feelings").value.trim();
+
+    if (!selectedAnswer) {
+      status.textContent = "Kérlek, először válaszd ki, melyik áll hozzád a legközelebb.";
+      return;
+    }
+    if (!feelings) {
+      status.textContent = "Kérlek, pár saját gondolatot is írj. Ezek legalább olyan fontosak, mint a választásod.";
+      document.getElementById("feelings").focus();
+      return;
+    }
+    if (SUPABASE_URL.startsWith("IDE_") || SUPABASE_ANON_KEY.startsWith("IDE_")) {
+      status.textContent = "A válaszmentés még nincs bekapcsolva. A weboldal tulajdonosának előbb be kell állítania a tárolást.";
+      return;
+    }
+
+    send.disabled = true;
+    send.textContent = "Küldés…";
+    status.textContent = "A válaszod mentése folyamatban…";
+    try {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/replies`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({ answer: selectedAnswer, feelings })
+      });
+      if (!response.ok) throw new Error("A mentés nem sikerült.");
+      go(6);
+    } catch (error) {
+      status.textContent = "Most nem sikerült elküldeni. Kérlek, próbáld meg újra később.";
+      send.disabled = false;
+      send.textContent = "Újrapróbálom ♥";
+    }
+  }
+</script>
+</body>
+</html>
