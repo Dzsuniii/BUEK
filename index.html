@@ -142,16 +142,16 @@ Már egy ideje többet érzek irántad, mint puszta barátság. Beleszerettem ab
   </div>
 
 
+
 <script>
   // SUPABASE KAPCSOLAT
   const SUPABASE_URL = "https://rlbhgqyynwdgvsfuzhyz.supabase.co";
-
   const SUPABASE_ANON_KEY = "sb_publishable_pGtrPBvCR2z06a1sLCYRYw_lX8Hz-Du";
 
   let selectedAnswer = "";
   let currentStep = 0;
 
-  // OLDALAK KÖZÖTTI NAVIGÁCIÓ
+  // NAVIGÁCIÓ
   function go(step) {
     document.querySelectorAll(".step").forEach(el => {
       el.classList.remove("active");
@@ -160,7 +160,7 @@ Már egy ideje többet érzek irántad, mint puszta barátság. Beleszerettem ab
     const target = document.querySelector(`[data-step="${step}"]`);
 
     if (!target) {
-      console.error("Nem található ez az oldal:", step);
+      console.error("Nem található oldal:", step);
       return;
     }
 
@@ -177,7 +177,7 @@ Már egy ideje többet érzek irántad, mint puszta barátság. Beleszerettem ab
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // VÁLASZ KIVÁLASZTÁSA
+  // VÁLASZTÁS
   function choose(button) {
     selectedAnswer = button.dataset.answer;
 
@@ -190,49 +190,50 @@ Már egy ideje többet érzek irántad, mint puszta barátság. Beleszerettem ab
     });
   }
 
-  // VÁLASZOK ELKÜLDÉSE SUPABASE-NEK
+  // VÁLASZOK MENTÉSE
   async function submitAnswer() {
     const status = document.getElementById("status");
     const send = document.getElementById("send");
-    const feelings = document.getElementById("feelings").value.trim();
+    const feelingsInput = document.getElementById("feelings");
+
+    if (!status || !send || !feelingsInput) {
+      console.error("Hiányzó HTML elem!");
+      return;
+    }
+
+    const feelings = feelingsInput.value.trim();
 
     if (!selectedAnswer) {
-      status.textContent =
-        "Kérlek, először válaszd ki a válaszodat.";
+      status.textContent = "Kérlek, válassz egy választ!";
       return;
     }
 
     if (!feelings) {
-      status.textContent =
-        "Kérlek, írd le a saját gondolataidat is.";
-
-      document.getElementById("feelings").focus();
+      status.textContent = "Kérlek, írd le a gondolataidat is!";
+      feelingsInput.focus();
       return;
     }
 
     if (SUPABASE_ANON_KEY.startsWith("IDE_")) {
-      status.textContent =
-        "A Supabase publikus kulcs még nincs beállítva.";
+      status.textContent = "Hiányzik a Supabase publishable kulcs!";
       return;
     }
 
     send.disabled = true;
-    send.textContent = "Küldés folyamatban...";
-    status.textContent = "Válasz mentése...";
+    send.textContent = "Mentés folyamatban...";
+    status.textContent = "Kapcsolódás az adatbázishoz...";
 
     try {
       const response = await fetch(
         `${SUPABASE_URL}/rest/v1/replies`,
         {
           method: "POST",
-
           headers: {
             "Content-Type": "application/json",
             "apikey": SUPABASE_ANON_KEY,
             "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
             "Prefer": "return=minimal"
           },
-
           body: JSON.stringify({
             answer: selectedAnswer,
             feelings: feelings
@@ -242,21 +243,25 @@ Már egy ideje többet érzek irántad, mint puszta barátság. Beleszerettem ab
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(errorText);
+
+        throw new Error(
+          `HTTP ${response.status}: ${errorText}`
+        );
       }
 
-      status.textContent = "Sikeres mentés!";
+      status.textContent = "Sikeresen elmentettük a válaszodat!";
 
       go(6);
 
     } catch (error) {
-      console.error("Supabase hiba:", error);
+      console.error("Supabase mentési hiba:", error);
 
       status.textContent =
-        "Nem sikerült menteni a választ. Kérlek, próbáld újra!";
+        "Mentési hiba: " + error.message;
 
       send.disabled = false;
       send.textContent = "Újrapróbálom ♥";
     }
   }
 </script>
+
