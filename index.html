@@ -208,3 +208,82 @@ Már egy ideje többet érzek irántad, mint puszta barátság. Beleszerettem ab
 </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Válaszok mentése</title>
+</head>
+<body>
+
+<h2>Válasz küldése</h2>
+
+<form id="responseForm">
+  <input
+    id="name"
+    type="text"
+    placeholder="Neved"
+    required
+  >
+
+  <br><br>
+
+  <textarea
+    id="answer"
+    placeholder="Írd ide a válaszod..."
+    required
+  ></textarea>
+
+  <br><br>
+
+  <button type="submit">Küldés</button>
+</form>
+
+<p id="status"></p>
+
+<script type="module">
+
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://rlbhgqyynwdgvsfuzhyz.supabase.co',
+  'sb_publishable_pGtrPBvCR2z06a1sLCYRYw_lX8Hz-Du'
+);
+
+document.getElementById('responseForm')
+.addEventListener('submit', async (event) => {
+
+  event.preventDefault();
+
+  const name = document.getElementById('name').value;
+  const answer = document.getElementById('answer').value;
+
+  const { error } = await supabase
+    .from('Responses')
+    .insert({
+      answers: {
+        name: name,
+        answer: answer
+      }
+    });
+
+  if (error) {
+    document.getElementById('status').textContent =
+      'Hiba: ' + error.message;
+    return;
+  }
+
+  document.getElementById('status').textContent =
+    'Sikeresen elmentettük a válaszodat!';
+
+  event.target.reset();
+
+});
+
+</script>
+
+</body>
+</html>
+
